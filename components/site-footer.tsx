@@ -21,8 +21,16 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Link href="/" className="font-serif text-2xl tracking-[0.25em] text-foreground">
-              AURA VILLA
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 group cursor-pointer"
+            >
+              <span className="flex size-9 items-center justify-center rounded-full border border-gold bg-gold/5 text-gold font-serif text-base transition-all duration-500 group-hover:bg-gold group-hover:text-gold-foreground font-medium">
+                A
+              </span>
+              <span className="font-serif text-xl tracking-[0.25em] text-foreground transition-colors duration-300 group-hover:text-gold">
+                AURA <span className="text-gold font-medium">VILLA</span>
+              </span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
               A private collection of the world&apos;s most extraordinary estates, accompanied by

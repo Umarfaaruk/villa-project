@@ -7,7 +7,7 @@ import { Services } from "@/components/services"
 export default function Page() {
   return (
     <main className="min-h-screen bg-background">
-      <SiteHeader variant="transparent" />
+      <SiteHeader />
       <Hero />
       <Collections />
       <Services />

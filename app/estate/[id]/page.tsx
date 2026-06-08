@@ -32,7 +32,7 @@ export default async function EstatePage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="min-h-screen bg-background">
-      <SiteHeader variant="solid" />
+      <SiteHeader />
 
       <div className="mx-auto max-w-7xl px-6 pt-12 lg:px-10">
         <p className="text-xs uppercase tracking-[0.3em] text-gold">{estate.location}</p>
