@@ -1,33 +1,32 @@
+import { Suspense } from "react"
+import type { Metadata } from "next"
+import Image from "next/image"
 import { notFound } from "next/navigation"
+import { MapPin } from "lucide-react"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { BookingCard } from "@/components/booking-card"
-import { estates } from "@/lib/data"
-import { Wine, Plane, Waves, Trees, Dumbbell, Flame, MapPin } from "lucide-react"
-
-const curations = [
-  { icon: Wine, label: "Cellar & Sommelier" },
-  { icon: Plane, label: "Private Heli-pad" },
-  { icon: Waves, label: "Infinity Pool" },
-  { icon: Trees, label: "Botanical Grounds" },
-  { icon: Dumbbell, label: "Wellness Spa" },
-  { icon: Flame, label: "Outdoor Fire Lounge" },
-]
-
-const neighborhood = [
-  { label: "Private Cove Beach", detail: "4 min by estate car" },
-  { label: "Two-Michelin-Star Dining", detail: "Chef&apos;s table on request" },
-  { label: "Historic Old Town", detail: "Curated walking tour" },
-  { label: "Coastal Marina", detail: "Yacht charter departure" },
-]
+import { EstateFeatures } from "@/components/estate-features"
+import { estates, getEstate, maxGuests } from "@/lib/data"
 
 export function generateStaticParams() {
   return estates.map((e) => ({ id: e.id }))
 }
 
-export default async function EstatePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const estate = estates.find((e) => e.id === id)
+type Props = { params: Promise<{ id: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const estate = getEstate((await params).id)
+  if (!estate) return {}
+  return {
+    title: `${estate.name}, ${estate.location}`,
+    description: estate.blurb,
+    alternates: { canonical: `/estate/${estate.id}` },
+  }
+}
+
+export default async function EstatePage({ params }: Props) {
+  const estate = getEstate((await params).id)
   if (!estate) notFound()
 
   return (
@@ -38,41 +37,34 @@ export default async function EstatePage({ params }: { params: Promise<{ id: str
         <p className="text-xs uppercase tracking-[0.3em] text-gold">{estate.location}</p>
         <h1 className="mt-3 font-serif text-4xl text-foreground lg:text-6xl">{estate.name}</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          {estate.bedrooms} Bedrooms &middot; {estate.highlight} &middot; Sleeps {estate.bedrooms * 2}
+          {estate.bedrooms} Bedrooms &middot; {estate.highlight} &middot; Sleeps {maxGuests(estate)}
         </p>
       </div>
 
       {/* Gallery */}
       <section className="mx-auto mt-8 max-w-7xl px-6 lg:px-10">
-        <div className="grid gap-3 lg:grid-cols-4 lg:grid-rows-2">
-          <div className="overflow-hidden rounded-sm lg:col-span-2 lg:row-span-2">
-            <img
-              src={estate.gallery[0] || "/placeholder.svg"}
-              alt={`${estate.name} facade`}
-              className="size-full object-cover"
-            />
-          </div>
-          <div className="overflow-hidden rounded-sm lg:col-span-2">
-            <img
-              src={estate.gallery[1] || "/placeholder.svg"}
-              alt={`${estate.name} interior`}
-              className="h-64 w-full object-cover lg:h-full"
-            />
-          </div>
-          <div className="overflow-hidden rounded-sm lg:col-span-2">
-            <img
-              src={estate.gallery[2] || "/placeholder.svg"}
-              alt={`${estate.name} deck`}
-              className="h-64 w-full object-cover lg:h-full"
-            />
-          </div>
+        <div className="grid gap-3 lg:h-[640px] lg:grid-cols-2 lg:grid-rows-2">
+          {estate.gallery.map((photo, i) => (
+            <div
+              key={photo.src}
+              className={`relative overflow-hidden rounded-sm ${i === 0 ? "h-96 lg:row-span-2 lg:h-auto" : "h-64 lg:h-auto"}`}
+            >
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                preload={i === 0}
+                sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Split layout */}
       <section className="mx-auto mt-16 max-w-7xl px-6 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-12">
-          {/* Left 65% */}
           <div className="lg:col-span-8">
             <h2 className="font-serif text-3xl text-foreground">The Estate</h2>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{estate.blurb}</p>
@@ -85,22 +77,14 @@ export default async function EstatePage({ params }: { params: Promise<{ id: str
 
             <div className="mt-12 border-t border-border pt-10">
               <h3 className="font-serif text-2xl text-foreground">Estate Curations</h3>
-              <div className="mt-8 grid gap-x-8 gap-y-7 sm:grid-cols-2">
-                {curations.map((c) => (
-                  <div key={c.label} className="flex items-center gap-4">
-                    <span className="flex size-11 items-center justify-center rounded-full border border-gold/40 text-gold">
-                      <c.icon className="size-5" strokeWidth={1.5} />
-                    </span>
-                    <span className="text-sm text-foreground">{c.label}</span>
-                  </div>
-                ))}
-              </div>
+              <EstateFeatures features={estate.features} />
             </div>
           </div>
 
-          {/* Right 35% */}
           <div className="lg:col-span-4">
-            <BookingCard id={estate.id} price={estate.price} />
+            <Suspense fallback={<div className="h-[480px] rounded-sm border border-border bg-card" />}>
+              <BookingCard id={estate.id} price={estate.price} maxGuests={maxGuests(estate)} />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -115,22 +99,24 @@ export default async function EstatePage({ params }: { params: Promise<{ id: str
         </div>
 
         <div className="mt-10 grid gap-3 lg:grid-cols-3">
-          <div className="relative overflow-hidden rounded-sm lg:col-span-2">
-            <img
-              src={estate.image || "/placeholder.svg"}
-              alt={`Map of ${estate.location}`}
-              className="h-80 w-full object-cover grayscale lg:h-full"
+          <div className="relative h-80 overflow-hidden rounded-sm lg:col-span-2 lg:h-[480px]">
+            <Image
+              src={estate.image}
+              alt={`${estate.name}, ${estate.location}`}
+              fill
+              sizes="(min-width: 1280px) 800px, (min-width: 1024px) 66vw, 100vw"
+              className="object-cover grayscale"
             />
             <div className="absolute inset-0 bg-foreground/10" />
-            <span className="absolute left-1/3 top-1/2 flex -translate-y-full items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-xs text-foreground shadow">
-              <MapPin className="size-3.5 text-gold" /> {estate.name}
+            <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-xs text-foreground shadow">
+              <MapPin className="size-3.5 text-gold" /> {estate.location}
             </span>
           </div>
           <ul className="flex flex-col justify-center gap-6 rounded-sm border border-border bg-card p-8">
-            {neighborhood.map((n) => (
+            {estate.neighborhood.map((n) => (
               <li key={n.label} className="border-b border-border pb-5 last:border-0 last:pb-0">
                 <p className="font-serif text-lg text-foreground">{n.label}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{n.detail.replace("&apos;", "'")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{n.detail}</p>
               </li>
             ))}
           </ul>
