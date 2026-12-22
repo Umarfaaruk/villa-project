@@ -29,7 +29,7 @@ const services = [
 
 export function Services() {
   return (
-    <section id="experience" className="border-y border-border bg-secondary py-28">
+    <section id="experience" className="scroll-mt-20 border-y border-border bg-secondary py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
           <p className="text-xs uppercase tracking-[0.35em] text-gold">The Experience</p>

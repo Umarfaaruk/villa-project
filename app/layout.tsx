@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
 import { Playfair_Display, Inter, Geist_Mono } from 'next/font/google'
+import { siteUrl } from '@/lib/site'
 import './globals.css'
 
 const playfair = Playfair_Display({
@@ -13,11 +14,18 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
+const description =
+  'Aura Villa curates the world\u2019s most extraordinary private estates, with bespoke concierge service for the discerning traveler.'
+
 export const metadata: Metadata = {
-  title: 'Aura Villa — Immersive Escapes for the Discerning Traveler',
-  description:
-    'Aura Villa curates the world\u2019s most extraordinary private estates, with bespoke concierge service for the discerning traveler.',
-  generator: 'v0.app',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Aura Villa — Immersive Escapes for the Discerning Traveler',
+    template: '%s — Aura Villa',
+  },
+  description,
+  openGraph: { type: 'website', siteName: 'Aura Villa', locale: 'en_US' },
+  twitter: { card: 'summary_large_image' },
   icons: {
     icon: [
       {
@@ -45,9 +53,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${playfair.variable} ${inter.variable} ${geistMono.variable} bg-background`}
     >
-      <body className="font-sans antialiased">{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body>
+      <body className="font-sans antialiased">
+        {children}
+        {process.env.VERCEL && <Analytics />}
+      </body>
     </html>
   )
 }

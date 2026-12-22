@@ -1,18 +1,22 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { SearchBar } from "./search-bar"
 
 export function Hero() {
   return (
-    <section className="relative bg-background pt-28 lg:pt-32">
+    <section className="relative bg-background pt-12 lg:pt-16">
       <div className="mx-auto grid max-w-7xl items-stretch gap-8 px-6 pb-28 lg:grid-cols-12 lg:gap-12 lg:px-10">
         {/* Left dramatic image */}
         <div className="relative order-2 lg:order-1 lg:col-span-7">
           <div className="relative h-[60vh] overflow-hidden rounded-sm lg:h-[78vh]">
-            <img
+            <Image
               src="/images/hero-villa.png"
               alt="Architectural infinity pool villa overlooking the ocean at golden hour"
-              className="size-full object-cover"
+              fill
+              preload
+              sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 via-transparent to-transparent" />
             <div className="absolute bottom-6 left-6 text-background">
